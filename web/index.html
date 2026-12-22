@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="appTitle">مبدل فایل محلی</title>
+  <link rel="stylesheet" href="/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("converter.theme") || "dark";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h2 data-i18n="heroTitle"></h2>
+      <p data-i18n="heroText"></p>
+    </section>
+
+    <div id="drop" class="dropzone">
+      <div class="drop-inner">
+        <div class="drop-icon">⬆</div>
+        <div class="drop-title" data-i18n="dropTitle"></div>
+        <div class="drop-hint" data-i18n="dropHint"></div>
+      </div>
+      <input type="file" id="file" multiple>
+    </div>
+
+    <section id="panel" class="card hidden">
+      <div id="fileList" class="file-list"></div>
+      <div class="footer-bar">
+        <div class="footer-left">
+          <label id="zipWrap" class="toggle">
+            <input type="checkbox" id="zipToggle">
+            <span data-i18n="combineZip"></span>
+          </label>
+          <button id="downloadZipBtn" class="btn ghost hidden"></button>
+        </div>
+        <button id="convertBtn" class="btn btn-primary" disabled data-i18n="convert"></button>
+      </div>
+    </section>
+
+    <nav class="bottom-bar">
+      <div class="actions">
+        <button id="engineBtn" class="btn ghost" data-i18n="engines">Engines</button>
+        <button id="themeBtn" class="btn ghost icon" data-i18n-title="theme">☀️</button>
+        <button id="langBtn" class="btn ghost">فا</button>
+      </div>
+    </nav>
+  </div>
+
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modalTitle" data-i18n="chooseFormat"></h3>
+        <button id="modalClose" class="icon-btn" aria-label="close">✕</button>
+      </div>
+      <input id="modalSearch" class="search" data-i18n-placeholder="searchFormats">
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="engineModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 data-i18n="engineTitle">Engine status</h3>
+        <button id="engineModalClose" class="icon-btn" aria-label="close">✕</button>
+      </div>
+      <div id="engineList" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/vendor/jszip.min.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Local File Converter — Python dependencies
+# Install with:  python -m pip install -r requirements.txt
+
+# Images (usually pre-installed)
+Pillow
+
+# PDF
+pypdf
+pymupdf
+reportlab
+
+# Spreadsheets / data
+openpyxl
+XlsxWriter
+pyyaml
+tomli-w
+chardet
+beautifulsoup4
+lxml
+markdown
+xmltodict
+
+# Office documents
+odfpy
+python-docx
+python-pptx
+
+# Fonts
+fonttools
+brotli
+
+# SVG
+svglib
+
+# 7z archives
+py7zr
