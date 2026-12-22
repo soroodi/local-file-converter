@@ -45,6 +45,7 @@
 - 📴 **۱۰۰٪ آفلاین** — سرور فقط با کتابخانهٔ استاندارد پایتون نوشته شده و همهٔ دارایی‌ها (از جمله کتابخانهٔ ZIP) محلی سرو می‌شوند.
 - 🔒 **خصوصی** — هیچ چیزی از کامپیوترت خارج نمی‌شود.
 - 🖥️ **برنامهٔ ویندوزی** — همان UI وب‌محور به‌صورت یک پنجرهٔ بومی با `LocalFileConverter.exe` و یک installer تک‌کاربره (پایین‌تر را ببین).
+- ⬇️ **نصب موتور از داخل برنامه** — موتورهای اختیاری غایب (LibreOffice، FFmpeg) از پاپ‌آپ Engines با نمایش پیشرفت زنده دانلود و نصب می‌شوند؛ بدون نیاز به ادمین.
 
 ---
 
@@ -145,7 +146,7 @@ python -m pip install -r requirements.txt
 همین رابط وب‌محور را می‌توان به‌صورت یک برنامهٔ بومی ویندوز بسته‌بندی کرد:
 
 - **`LocalFileConverter.exe`** — سرور محلی را اجرا و UI را در یک پنجرهٔ **Edge در حالت app** (بدون نوار آدرس، WebView-based) باز می‌کند. با بستن پنجره، سرور هم متوقف می‌شود.
-- **`LocalFileConverter-Setup-1.0.0.exe`** — installer تک‌کاربره که **به دسترسی ادمین نیاز ندارد**. در `%LOCALAPPDATA%\Programs\LocalFileConverter` نصب می‌کند، شورت‌کات دسکتاپ و منوی استارت می‌سازد، Uninstaller ثبت می‌کند و FFmpeg را هم داخلش دارد تا تبدیل صدا/ویدیو از همان اول کار کند.
+- **`LocalFileConverter-Setup-1.1.0.exe`** — installer تک‌کاربره که **به دسترسی ادمین نیاز ندارد**. در `%LOCALAPPDATA%\Programs\LocalFileConverter` نصب می‌کند، شورت‌کات دسکتاپ و منوی استارت می‌سازد، Uninstaller ثبت می‌کند و FFmpeg را هم داخلش دارد تا تبدیل صدا/ویدیو از همان اول کار کند.
 
 ### ساخت دستی
 
@@ -153,7 +154,7 @@ python -m pip install -r requirements.txt
 python -m pip install pyinstaller
 python build\make_icon.py
 powershell -ExecutionPolicy Bypass -File build\build_exe.ps1        # -> dist\LocalFileConverter\
-powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\LocalFileConverter-Setup-1.0.0.exe
+powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\LocalFileConverter-Setup-1.1.0.exe
 ```
 
 `build_installer.ps1` به **Inno Setup 6** نیاز دارد (`ISCC.exe` در `build_tools\InnoSetup` یا روی `PATH`).
@@ -162,7 +163,7 @@ powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\Lo
 
 - رابط کاربری ۱۰۰٪ وب‌محور می‌ماند: پوشهٔ `web/` داخل برنامه بسته‌بندی و از `127.0.0.1` سرو می‌شود.
 - FFmpeg هنگام ساخت installer کنار exe قرار می‌گیرد (`tools\ffmpeg\bin\ffmpeg.exe`).
-- LibreOffice داخل installer نیست (حجم زیاد). آن را سیستمی نصب کن یا در `%LOCALAPPDATA%\LocalFileConverter\tools\libreoffice` بگذار تا موتور آفیس فعال شود.
+- **موتورهای اختیاریِ غایب را می‌توان از داخل خود برنامه نصب کرد:** پاپ‌آپ **Engines** را باز کن و کنار LibreOffice (یا FFmpeg) روی **Install** بزن. برنامه آن را با نوار پیشرفت زنده دانلود و به‌صورت محلی در `%LOCALAPPDATA%\LocalFileConverter\tools` نصب می‌کند — بدون نیاز به دسترسی ادمین. LibreOffice به‌خاطر حجم زیاد داخل installer نیست.
 - داده‌های موقت و لاگ برنامه در `%LOCALAPPDATA%\LocalFileConverter` ذخیره می‌شوند.
 
 ---
@@ -264,6 +265,7 @@ curl.exe -o photo.webp -X POST --data-binary "@photo.jpg" "http://127.0.0.1:8765
 Converter/
 ├─ app.py                     # نقطهٔ ورود: اجرای سرور + باز کردن پنجرهٔ برنامه
 ├─ paths.py                   # مسیرهای حالت سورس و حالت frozen (PyInstaller)
+├─ installer.py               # دانلود/نصب درخواستی LibreOffice و FFmpeg
 ├─ server.py                  # سرور HTTP و API (فقط استاندارد)
 ├─ setup.ps1                  # نصب وابستگی‌ها + دانلود FFmpeg
 ├─ install_libreoffice.ps1    # نصب محلی LibreOffice (بدون ادمین)

@@ -285,6 +285,12 @@ header.top {
 .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 8px; }
 .dot.on { background: var(--ok); }
 .dot.off { background: var(--danger); }
+.inst-btn { padding: 4px 10px; font-size: 12px; border-radius: 8px; margin-inline-start: 6px; }
+.inst { display: inline-flex; flex-direction: column; gap: 4px; min-width: 170px; vertical-align: middle; margin-inline-start: 6px; }
+.inst-line { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.inst-bar { height: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.inst-bar > div { height: 100%; background: linear-gradient(90deg, var(--accent), #21d4a7); transition: width .3s; }
+.inst-err { font-size: 11px; color: var(--danger); margin-top: 2px; }
 
 /* ---------------------------------------------------------- misc */
 .muted { color: var(--muted); }

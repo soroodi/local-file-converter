@@ -17,6 +17,7 @@ from converter.detect import detect
 from converter.engines.base import ConversionError
 from converter.registry import Registry
 
+import installer
 import paths
 
 WEB_DIR = paths.web_dir()
@@ -41,6 +42,25 @@ def registry() -> Registry:
     if _registry is None:
         _registry = Registry()
     return _registry
+
+
+def engines_payload() -> list[dict]:
+    """Engine status enriched with on-demand install state."""
+    engines = registry().engine_status()
+    for e in engines:
+        comp = installer.component_for_engine(e["id"])
+        if comp:
+            meta = installer.COMPONENTS[comp]
+            st = installer.state(comp)
+            e["install"] = {
+                "component": comp,
+                "label": meta["label"],
+                "size_mb": meta["size_mb"],
+                "state": st.get("state", "idle"),
+                "progress": st.get("progress", 0),
+                "message": st.get("message", ""),
+            }
+    return engines
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -122,7 +142,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/formats":
                 return self._api_formats()
             if path == "/api/engines":
-                return self._send_json({"engines": registry().engine_status()})
+                return self._send_json({"engines": engines_payload()})
+            if path == "/api/install/status":
+                return self._api_install_status(parse_qs(parsed.query))
             if path == "/api/health":
                 return self._send_json({"status": "ok"})
             if path.startswith("/api/"):
@@ -147,6 +169,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._api_detect(query)
             if path == "/api/convert":
                 return self._api_convert(query)
+            if path == "/api/install":
+                return self._api_install(query)
             return self._send_json({"error": "Unknown endpoint"}, 404, close=True)
         except ConversionError as exc:
             return self._send_json({"error": str(exc)}, 422, close=True)
@@ -155,6 +179,22 @@ class Handler(BaseHTTPRequestHandler):
             return self._send_json({"error": "Internal server error"}, 500, close=True)
 
     # -- api -------------------------------------------------------------
+    def _api_install(self, query):
+        comp = _first(query, "component", "")
+        if comp not in installer.COMPONENTS:
+            return self._send_json({"error": f"Unknown component: {comp}"}, 400)
+        try:
+            st = installer.start(comp)
+        except Exception as exc:  # noqa: BLE001
+            return self._send_json({"error": str(exc)}, 500)
+        return self._send_json({"install": st})
+
+    def _api_install_status(self, query):
+        comp = _first(query, "component", "")
+        if comp not in installer.COMPONENTS:
+            return self._send_json({"error": f"Unknown component: {comp}"}, 400)
+        return self._send_json({"install": installer.state(comp)})
+
     def _api_formats(self):
         formats = []
         for cid in F.all_ids():
@@ -163,7 +203,7 @@ class Handler(BaseHTTPRequestHandler):
         return self._send_json({
             "formats": formats,
             "categories": F.CATEGORY_LABELS,
-            "engines": registry().engine_status(),
+            "engines": engines_payload(),
         })
 
     def _api_detect(self, query):

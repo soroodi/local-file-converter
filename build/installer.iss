@@ -2,7 +2,7 @@
 ; Compile with:  ISCC.exe build\installer.iss   (or run build\build_installer.ps1)
 
 #define MyAppName "Local File Converter"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "soroodi"
 #define MyAppExeName "LocalFileConverter.exe"
 #define MyAppURL "https://github.com/soroodi/local-file-converter"
@@ -29,7 +29,7 @@ UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/fast
 SolidCompression=no
 WizardStyle=modern
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.1.0.0
 VersionInfoDescription=Local File Converter Setup
 
 [Languages]

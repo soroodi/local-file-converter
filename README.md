@@ -45,6 +45,7 @@
 - 📴 **100% offline** — the server uses only the Python standard library, and every asset (including the ZIP library) is served locally.
 - 🔒 **Private** — nothing ever leaves your computer.
 - 🖥️ **Windows desktop app** — the same web UI packaged as a native app window with `LocalFileConverter.exe` and a per-user installer (see below).
+- ⬇️ **In-app engine installer** — missing optional engines (LibreOffice, FFmpeg) can be downloaded and installed from the Engines popup with live progress, no admin rights needed.
 
 ---
 
@@ -145,7 +146,7 @@ Then either put an `ffmpeg.exe` under `tools\ffmpeg\bin\` or make sure `ffmpeg` 
 The same web-based UI can be packaged as a native Windows application:
 
 - **`LocalFileConverter.exe`** — starts the local server and opens the UI in a chromeless **Edge app window** (WebView-based). Closing the window stops the server.
-- **`LocalFileConverter-Setup-1.0.0.exe`** — per-user installer that needs **no administrator rights**. It installs to `%LOCALAPPDATA%\Programs\LocalFileConverter`, creates Desktop and Start Menu shortcuts, registers an uninstaller, and bundles FFmpeg so audio/video conversion works out of the box.
+- **`LocalFileConverter-Setup-1.1.0.exe`** — per-user installer that needs **no administrator rights**. It installs to `%LOCALAPPDATA%\Programs\LocalFileConverter`, creates Desktop and Start Menu shortcuts, registers an uninstaller, and bundles FFmpeg so audio/video conversion works out of the box.
 
 ### Build it yourself
 
@@ -153,7 +154,7 @@ The same web-based UI can be packaged as a native Windows application:
 python -m pip install pyinstaller
 python build\make_icon.py
 powershell -ExecutionPolicy Bypass -File build\build_exe.ps1        # -> dist\LocalFileConverter\
-powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\LocalFileConverter-Setup-1.0.0.exe
+powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\LocalFileConverter-Setup-1.1.0.exe
 ```
 
 `build_installer.ps1` needs **Inno Setup 6** (`ISCC.exe` in `build_tools\InnoSetup` or on `PATH`).
@@ -162,7 +163,7 @@ Notes:
 
 - The UI stays 100% web-based: `web/` is bundled inside the app and served from `127.0.0.1`.
 - FFmpeg is copied next to the executable (`tools\ffmpeg\bin\ffmpeg.exe`) by the installer build.
-- LibreOffice is **not** bundled (it is large). Install it system-wide, or place it in `%LOCALAPPDATA%\LocalFileConverter\tools\libreoffice` to enable the Office engine.
+- **Missing optional engines can be installed from inside the app:** open the **Engines** popup and press **Install** next to LibreOffice (or FFmpeg). It downloads and installs locally into `%LOCALAPPDATA%\LocalFileConverter\tools` with a live progress bar — no admin rights needed. LibreOffice is not bundled because it is large.
 - Writable data (temporary files, app log) lives in `%LOCALAPPDATA%\LocalFileConverter`.
 
 ---
@@ -264,6 +265,7 @@ Common `options` keys: `quality`, `width`, `height`, `background`, `dpi`, `rotat
 Converter/
 ├─ app.py                     # entry point: start server + open app window
 ├─ paths.py                   # source / frozen (PyInstaller) path helpers
+├─ installer.py               # on-demand download/install of LibreOffice & FFmpeg
 ├─ server.py                  # HTTP server & API (stdlib only)
 ├─ setup.ps1                  # install Python deps + download FFmpeg
 ├─ install_libreoffice.ps1    # install LibreOffice locally (no admin)

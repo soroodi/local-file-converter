@@ -17,8 +17,8 @@ python -m PyInstaller --noconfirm --clean --windowed `
     --workpath "build\_pyinstaller" `
     --specpath "build" `
     --name LocalFileConverter `
-    --icon "assets\icon.ico" `
-    --add-data "web;web" `
+    --icon "$root\assets\icon.ico" `
+    --add-data "$root\web;web" `
     --collect-all pymupdf `
     --collect-all reportlab `
     --collect-all svglib `
@@ -34,6 +34,8 @@ python -m PyInstaller --noconfirm --clean --windowed `
     --hidden-import tomli_w `
     --hidden-import brotli `
     app.py
+
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed (exit code $LASTEXITCODE)" }
 
 if (-not (Test-Path "dist\LocalFileConverter\LocalFileConverter.exe")) {
     throw "Build failed: dist\LocalFileConverter\LocalFileConverter.exe not found"

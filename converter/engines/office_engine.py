@@ -50,6 +50,13 @@ def find_soffice() -> str | None:
 
 SOFFICE = find_soffice()
 
+
+def refresh() -> str | None:
+    """Re-detect LibreOffice (used after an on-demand install)."""
+    global SOFFICE
+    SOFFICE = find_soffice()
+    return SOFFICE
+
 # format id -> LibreOffice "convert-to" filter spec
 _FILTERS = {
     "pdf": "pdf",
@@ -78,6 +85,8 @@ class OfficeEngine(BaseEngine):
     priority = 80
 
     def is_available(self) -> bool:
+        if not SOFFICE:
+            refresh()
         return bool(SOFFICE)
 
     def reason_unavailable(self) -> str:
@@ -97,6 +106,8 @@ class OfficeEngine(BaseEngine):
         return set()
 
     def convert(self, src_path, src_fmt, dst_fmt, options, out_path):
+        if not SOFFICE:
+            refresh()
         if not SOFFICE:
             raise ConversionError("LibreOffice is not available")
         spec = _FILTERS.get(dst_fmt)

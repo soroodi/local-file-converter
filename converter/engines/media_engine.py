@@ -33,6 +33,14 @@ def find_binary(name: str) -> str | None:
 FFMPEG = find_binary("ffmpeg")
 FFPROBE = find_binary("ffprobe")
 
+
+def refresh() -> str | None:
+    """Re-detect FFmpeg (used after an on-demand install)."""
+    global FFMPEG, FFPROBE
+    FFMPEG = find_binary("ffmpeg")
+    FFPROBE = find_binary("ffprobe")
+    return FFMPEG
+
 AUDIO_IDS = {i for i, m in F.FORMATS.items() if m["cat"] == F.AUDIO}
 VIDEO_IDS = {i for i, m in F.FORMATS.items() if m["cat"] == F.VIDEO}
 IMAGE_IDS = {i for i, m in F.FORMATS.items() if m["cat"] == F.IMAGE}
@@ -46,6 +54,8 @@ class MediaEngine(BaseEngine):
     priority = 20
 
     def is_available(self) -> bool:
+        if not FFMPEG:
+            refresh()
         return bool(FFMPEG)
 
     def reason_unavailable(self) -> str:
@@ -73,6 +83,8 @@ class MediaEngine(BaseEngine):
         return targets
 
     def convert(self, src_path, src_fmt, dst_fmt, options, out_path):
+        if not FFMPEG:
+            refresh()
         if not FFMPEG:
             raise ConversionError("FFmpeg is not available")
 

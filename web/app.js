@@ -35,6 +35,8 @@
     zip: true,
     converting: false,
     theme: "light",
+    installs: {},
+    installTimers: {},
   };
 
   let modalEntryId = null;
@@ -112,6 +114,7 @@
     $("#engineBtn").onclick = () => {
       renderEngines();
       $("#engineModal").classList.remove("hidden");
+      syncInstalls();
     };
     $("#engineModalClose").onclick = () => $("#engineModal").classList.add("hidden");
     $("#engineModal").onclick = (e) => {
@@ -142,7 +145,7 @@
     render();
   }
 
-  async function detectEntry(entry) {
+  async function detectEntry(entry, keepTarget) {
     try {
       const res = await fetch("/api/detect?filename=" + encodeURIComponent(entry.file.name), {
         method: "POST",
@@ -151,14 +154,26 @@
       });
       if (!res.ok) throw new Error("detect");
       const data = await res.json();
+      const prev = entry.target;
       entry.info = data.file;
       entry.targets = data.targets || [];
-      entry.target = pickDefault(entry);
+      if (keepTarget && prev && entry.targets.some((x) => x.id === prev)) {
+        entry.target = prev;
+      } else {
+        entry.target = pickDefault(entry);
+      }
       entry.status = "ready";
     } catch (e) {
       entry.status = "error";
       entry.error = t("errorGeneric");
     }
+  }
+
+  async function redetectAll() {
+    const entries = state.files.filter((f) => f.info);
+    if (!entries.length) return;
+    await Promise.all(entries.map((e) => detectEntry(e, true)));
+    render();
   }
 
   function pickDefault(entry) {
@@ -410,21 +425,113 @@
   }
 
   // ------------------------------------------------------------- engines
+  function isInstalling(st) {
+    return st === "downloading" || st === "extracting" || st === "finalizing";
+  }
+
+  function installControl(comp, inst, sizeMb) {
+    const st = (inst && inst.state) || "idle";
+    if (isInstalling(st)) {
+      const pct = Math.max(0, Math.min(100, Math.round((inst && inst.progress) || 0)));
+      const label = st === "downloading" ? t("downloading")
+        : st === "extracting" ? t("extracting") : t("finalizing");
+      return `<div class="inst">` +
+        `<div class="inst-line"><span class="spinner"></span> <span>${esc(label)} ${pct}%</span></div>` +
+        `<div class="inst-bar"><div style="width:${pct}%"></div></div></div>`;
+    }
+    if (st === "error") {
+      return `<button class="btn inst-btn" data-install="${esc(comp)}">↻ ${esc(t("retry"))}</button>` +
+        `<div class="inst-err" title="${esc((inst && inst.message) || "")}">${esc(t("installFailed"))}</div>`;
+    }
+    return `<button class="btn inst-btn" data-install="${esc(comp)}">⬇ ${esc(t("install"))} · ${sizeMb} MB</button>`;
+  }
+
   function renderEngines() {
     const box = $("#engineList");
     if (!state.engines.length) { box.textContent = "—"; return; }
     const rows = state.engines.map((e) => {
-      const st = e.available
-        ? `<span style="color:var(--ok)">${esc(t("available"))}</span>`
-        : `<span title="${esc(e.reason || "")}" style="color:var(--danger)">${esc(t("unavailable"))}</span>`;
+      let statusCell;
+      const comp = e.install && e.install.component;
+      if (e.available) {
+        statusCell = `<span style="color:var(--ok)">${esc(t("available"))}</span>`;
+      } else if (comp) {
+        const inst = state.installs[comp] || e.install;
+        statusCell = `<span style="color:var(--danger)">${esc(t("unavailable"))}</span> ` +
+          installControl(comp, inst, e.install.size_mb);
+      } else {
+        statusCell = `<span title="${esc(e.reason || "")}" style="color:var(--danger)">${esc(t("unavailable"))}</span>`;
+      }
       return `<tr><td><span class="dot ${e.available ? "on" : "off"}"></span>${esc(e.label)}</td>` +
-        `<td>${st}</td><td>${e.inputs.length}</td><td>${e.outputs.length}</td></tr>`;
+        `<td>${statusCell}</td><td>${e.inputs.length}</td><td>${e.outputs.length}</td></tr>`;
     }).join("");
     box.innerHTML =
       `<table class="engines-table"><thead><tr>` +
       `<th>${esc(t("engine"))}</th><th>${esc(t("status"))}</th>` +
       `<th>${esc(t("inputs"))}</th><th>${esc(t("outputs"))}</th>` +
       `</tr></thead><tbody>${rows}</tbody></table>`;
+    box.querySelectorAll("[data-install]").forEach((b) =>
+      b.onclick = () => startInstall(b.getAttribute("data-install")));
+  }
+
+  async function startInstall(component) {
+    state.installs[component] = { state: "downloading", progress: 0 };
+    renderEngines();
+    try {
+      const res = await fetch("/api/install?component=" + encodeURIComponent(component), { method: "POST" });
+      const data = await res.json();
+      if (data.install) state.installs[component] = data.install;
+    } catch (e) {
+      state.installs[component] = { state: "error", message: t("errorGeneric") };
+    }
+    renderEngines();
+    pollInstall(component);
+  }
+
+  function pollInstall(component) {
+    if (state.installTimers[component]) return;
+    state.installTimers[component] = setInterval(async () => {
+      try {
+        const res = await fetch("/api/install/status?component=" + encodeURIComponent(component));
+        const data = await res.json();
+        const st = data.install || {};
+        if (st.state === "done") {
+          clearInterval(state.installTimers[component]);
+          delete state.installTimers[component];
+          delete state.installs[component];
+          await loadMeta();
+          await redetectAll();
+          renderEngines();
+        } else if (st.state === "error") {
+          clearInterval(state.installTimers[component]);
+          delete state.installTimers[component];
+          state.installs[component] = st;
+          renderEngines();
+        } else {
+          state.installs[component] = st;
+          renderEngines();
+        }
+      } catch (e) { /* keep polling */ }
+    }, 1000);
+  }
+
+  async function syncInstalls() {
+    // Re-attach to any install that is already running (e.g. modal reopened).
+    for (const e of state.engines) {
+      const comp = e.install && e.install.component;
+      if (!comp || state.installTimers[comp]) continue;
+      try {
+        const res = await fetch("/api/install/status?component=" + encodeURIComponent(comp));
+        const data = await res.json();
+        const st = data.install || {};
+        if (isInstalling(st.state)) {
+          state.installs[comp] = st;
+          pollInstall(comp);
+        } else if (st.state === "error" && state.installs[comp]) {
+          state.installs[comp] = st;
+        }
+      } catch (e) { /* ignore */ }
+    }
+    renderEngines();
   }
 
   // ------------------------------------------------------------- helpers
