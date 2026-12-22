@@ -56,6 +56,7 @@ def tools_dirs() -> list[str]:
     candidates = [
         os.path.join(app_dir(), "tools"),
         os.path.join(app_dir(), "_internal", "tools"),
+        os.path.join(os.path.dirname(app_dir()), "tools"),
         os.path.join(resource_root(), "tools"),
         os.path.join(data_dir(), "tools"),
     ]

@@ -146,7 +146,7 @@ python -m pip install -r requirements.txt
 همین رابط وب‌محور را می‌توان به‌صورت یک برنامهٔ بومی ویندوز بسته‌بندی کرد:
 
 - **`LocalFileConverter.exe`** — سرور محلی را اجرا و UI را در یک پنجرهٔ **Edge در حالت app** (بدون نوار آدرس، WebView-based) باز می‌کند. با بستن پنجره، سرور هم متوقف می‌شود.
-- **`LocalFileConverter-Setup-1.1.0.exe`** — installer تک‌کاربره که **به دسترسی ادمین نیاز ندارد**. در `%LOCALAPPDATA%\Programs\LocalFileConverter` نصب می‌کند، شورت‌کات دسکتاپ و منوی استارت می‌سازد، Uninstaller ثبت می‌کند و FFmpeg را هم داخلش دارد تا تبدیل صدا/ویدیو از همان اول کار کند.
+- **`LocalFileConverter-Setup-1.2.0.exe`** — installer تک‌کاربره که **به دسترسی ادمین نیاز ندارد**. در `%LOCALAPPDATA%\Programs\LocalFileConverter` نصب می‌کند، شورت‌کات دسکتاپ و منوی استارت می‌سازد، Uninstaller ثبت می‌کند و FFmpeg را هم داخلش دارد تا تبدیل صدا/ویدیو از همان اول کار کند.
 
 ### ساخت دستی
 
@@ -154,7 +154,7 @@ python -m pip install -r requirements.txt
 python -m pip install pyinstaller
 python build\make_icon.py
 powershell -ExecutionPolicy Bypass -File build\build_exe.ps1        # -> dist\LocalFileConverter\
-powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\LocalFileConverter-Setup-1.1.0.exe
+powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\LocalFileConverter-Setup-1.2.0.exe
 ```
 
 `build_installer.ps1` به **Inno Setup 6** نیاز دارد (`ISCC.exe` در `build_tools\InnoSetup` یا روی `PATH`).
@@ -164,6 +164,8 @@ powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\Lo
 - رابط کاربری ۱۰۰٪ وب‌محور می‌ماند: پوشهٔ `web/` داخل برنامه بسته‌بندی و از `127.0.0.1` سرو می‌شود.
 - FFmpeg هنگام ساخت installer کنار exe قرار می‌گیرد (`tools\ffmpeg\bin\ffmpeg.exe`).
 - **موتورهای اختیاریِ غایب را می‌توان از داخل خود برنامه نصب کرد:** پاپ‌آپ **Engines** را باز کن و کنار LibreOffice (یا FFmpeg) روی **Install** بزن. برنامه آن را با نوار پیشرفت زنده دانلود و به‌صورت محلی در `%LOCALAPPDATA%\LocalFileConverter\tools` نصب می‌کند — بدون نیاز به دسترسی ادمین. LibreOffice به‌خاطر حجم زیاد داخل installer نیست.
+- **نسخهٔ وب‌محور (بدون exe و بدون SmartScreen):** installer علاوه بر برنامهٔ اصلی، سورس پایتون را در پوشهٔ `web\` کپی می‌کند و یک شورت‌کات **Local File Converter (Web)** می‌سازد (و فایل `run_web.bat` کنار exe قرار می‌گیرد). این نسخه سرور محلی را اجرا و UI را در مرورگر پیش‌فرض باز می‌کند و به پایتون ۳٫۱۱+ نیاز دارد (وابستگی‌ها در نخستین اجرا خودکار نصب می‌شوند). در صفحهٔ Releases یک فایل مستقل `LocalFileConverter-Web-1.2.0.zip` هم برای همین حالت قرار دارد.
+- اجرای `LocalFileConverter.exe --web` هم UI را به‌جای پنجرهٔ برنامه در مرورگر پیش‌فرض باز می‌کند.
 - داده‌های موقت و لاگ برنامه در `%LOCALAPPDATA%\LocalFileConverter` ذخیره می‌شوند.
 
 ---
@@ -270,6 +272,7 @@ Converter/
 ├─ setup.ps1                  # نصب وابستگی‌ها + دانلود FFmpeg
 ├─ install_libreoffice.ps1    # نصب محلی LibreOffice (بدون ادمین)
 ├─ run.bat                    # اجرا با دوبار کلیک
+├─ run_web.bat                # اجرای نسخهٔ وب‌محور (پایتون + مرورگر پیش‌فرض)
 ├─ requirements.txt
 ├─ LICENSE
 ├─ README.md · README.fa.md
@@ -278,8 +281,9 @@ Converter/
 ├─ build/
 │  ├─ make_icon.py            # ساخت آیکون
 │  ├─ build_exe.ps1           # بیلد PyInstaller -> dist\LocalFileConverter
-│  ├─ installer.iss           # اسکریپت Inno Setup
-│  └─ build_installer.ps1     # ساخت installer -> dist\*.exe
+│  ├─ installer.iss           # اسکریپت Inno Setup (exe + نسخهٔ وب)
+│  ├─ build_installer.ps1     # ساخت installer -> dist\*.exe
+│  └─ build_web_zip.ps1       # ساخت zip مستقل نسخهٔ وب -> dist\LocalFileConverter-Web-*.zip
 ├─ docs/
 │  └─ screenshot.jpg
 ├─ converter/

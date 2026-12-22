@@ -108,13 +108,14 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true", help="run the server only")
     parser.add_argument("--desktop", action="store_true", help="open the native app window")
+    parser.add_argument("--web", action="store_true", help="open the UI in the default browser (web mode)")
     args = parser.parse_args()
 
     port = find_free_port(args.host, args.port)
     url = f"http://{args.host}:{port}/"
     httpd = serve(args.host, port)
 
-    desktop = (args.desktop or paths.FROZEN) and not args.no_browser
+    desktop = (args.desktop or paths.FROZEN) and not args.no_browser and not args.web
 
     print("=" * 58)
     print("  Local File Converter  -  مبدل فایل محلی")

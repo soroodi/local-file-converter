@@ -146,7 +146,7 @@ Then either put an `ffmpeg.exe` under `tools\ffmpeg\bin\` or make sure `ffmpeg` 
 The same web-based UI can be packaged as a native Windows application:
 
 - **`LocalFileConverter.exe`** — starts the local server and opens the UI in a chromeless **Edge app window** (WebView-based). Closing the window stops the server.
-- **`LocalFileConverter-Setup-1.1.0.exe`** — per-user installer that needs **no administrator rights**. It installs to `%LOCALAPPDATA%\Programs\LocalFileConverter`, creates Desktop and Start Menu shortcuts, registers an uninstaller, and bundles FFmpeg so audio/video conversion works out of the box.
+- **`LocalFileConverter-Setup-1.2.0.exe`** — per-user installer that needs **no administrator rights**. It installs to `%LOCALAPPDATA%\Programs\LocalFileConverter`, creates Desktop and Start Menu shortcuts, registers an uninstaller, and bundles FFmpeg so audio/video conversion works out of the box.
 
 ### Build it yourself
 
@@ -154,7 +154,7 @@ The same web-based UI can be packaged as a native Windows application:
 python -m pip install pyinstaller
 python build\make_icon.py
 powershell -ExecutionPolicy Bypass -File build\build_exe.ps1        # -> dist\LocalFileConverter\
-powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\LocalFileConverter-Setup-1.1.0.exe
+powershell -ExecutionPolicy Bypass -File build\build_installer.ps1  # -> dist\LocalFileConverter-Setup-1.2.0.exe
 ```
 
 `build_installer.ps1` needs **Inno Setup 6** (`ISCC.exe` in `build_tools\InnoSetup` or on `PATH`).
@@ -164,6 +164,8 @@ Notes:
 - The UI stays 100% web-based: `web/` is bundled inside the app and served from `127.0.0.1`.
 - FFmpeg is copied next to the executable (`tools\ffmpeg\bin\ffmpeg.exe`) by the installer build.
 - **Missing optional engines can be installed from inside the app:** open the **Engines** popup and press **Install** next to LibreOffice (or FFmpeg). It downloads and installs locally into `%LOCALAPPDATA%\LocalFileConverter\tools` with a live progress bar — no admin rights needed. LibreOffice is not bundled because it is large.
+- **Local web version (no .exe, no SmartScreen):** the installer also copies the Python source into `web\` and adds a **Local File Converter (Web)** shortcut (plus `run_web.bat` next to the executable). It starts the local server and opens your default browser. It needs Python 3.11+ (dependencies are installed automatically on first run). The release page also ships a standalone `LocalFileConverter-Web-1.2.0.zip`.
+- `LocalFileConverter.exe --web` opens the UI in the default browser instead of the Edge app window.
 - Writable data (temporary files, app log) lives in `%LOCALAPPDATA%\LocalFileConverter`.
 
 ---
@@ -270,6 +272,7 @@ Converter/
 ├─ setup.ps1                  # install Python deps + download FFmpeg
 ├─ install_libreoffice.ps1    # install LibreOffice locally (no admin)
 ├─ run.bat                    # double-click launcher
+├─ run_web.bat                # run as a local web app (Python + default browser)
 ├─ requirements.txt
 ├─ LICENSE
 ├─ README.md · README.fa.md
@@ -278,8 +281,9 @@ Converter/
 ├─ build/
 │  ├─ make_icon.py            # generate the icon
 │  ├─ build_exe.ps1           # PyInstaller build -> dist\LocalFileConverter
-│  ├─ installer.iss           # Inno Setup script
-│  └─ build_installer.ps1     # build the installer -> dist\*.exe
+│  ├─ installer.iss           # Inno Setup script (exe + local web version)
+│  ├─ build_installer.ps1     # build the installer -> dist\*.exe
+│  └─ build_web_zip.ps1       # standalone web zip -> dist\LocalFileConverter-Web-*.zip
 ├─ docs/
 │  └─ screenshot.jpg
 ├─ converter/
