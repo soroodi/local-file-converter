@@ -17,9 +17,10 @@ from converter.detect import detect
 from converter.engines.base import ConversionError
 from converter.registry import Registry
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-WEB_DIR = os.path.join(BASE_DIR, "web")
-WORK_DIR = os.path.join(BASE_DIR, ".work")
+import paths
+
+WEB_DIR = paths.web_dir()
+WORK_DIR = paths.work_dir()
 MAX_UPLOAD = 4 * 1024 * 1024 * 1024  # 4 GB
 
 MIME_OVERRIDES = {

@@ -4,3 +4,9 @@ __pycache__/
 .lo_profile/
 tools/
 *.zip
+build_tools/
+dist/
+build/_pyinstaller/
+build/LocalFileConverter/
+*.spec
+Thumbs.db

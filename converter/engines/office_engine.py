@@ -14,9 +14,9 @@ import subprocess
 import sys
 import tempfile
 
+import paths
 from .base import BaseEngine, ConversionError
 
-_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 _CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 
@@ -26,15 +26,21 @@ def find_soffice() -> str | None:
         base = os.environ.get(env)
         if base:
             candidates.append(os.path.join(base, "LibreOffice", "program", "soffice.exe"))
-    candidates.append(os.path.join(_PROJECT_ROOT, "tools", "libreoffice", "program", "soffice.exe"))
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        candidates.append(os.path.join(local, "Programs", "LibreOffice", "program", "soffice.exe"))
+    for tools in paths.tools_dirs():
+        candidates.append(os.path.join(tools, "libreoffice", "program", "soffice.exe"))
     for c in candidates:
         if c and os.path.exists(c):
             return c
     patterns = [
         os.path.join(os.environ.get("ProgramFiles", "C:\\Program Files"),
                      "LibreOffice*", "program", "soffice.exe"),
-        os.path.join(_PROJECT_ROOT, "tools", "LibreOffice*", "program", "soffice.exe"),
     ]
+    for tools in paths.tools_dirs():
+        patterns.append(os.path.join(tools, "LibreOffice*", "program", "soffice.exe"))
+        patterns.append(os.path.join(tools, "libreoffice*", "program", "soffice.exe"))
     for pat in patterns:
         hits = sorted(glob.glob(pat), reverse=True)
         if hits:

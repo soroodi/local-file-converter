@@ -9,20 +9,21 @@ from __future__ import annotations
 import os
 import shutil
 
+import paths
 from .. import formats as F
 from .base import BaseEngine, ConversionError, run
-
-_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def find_binary(name: str) -> str | None:
     exe = name + (".exe" if os.name == "nt" else "")
-    candidates = [
-        os.path.join(_PROJECT_ROOT, "tools", "ffmpeg", "bin", exe),
-        os.path.join(_PROJECT_ROOT, "tools", "ffmpeg", exe),
-        os.path.join(_PROJECT_ROOT, "tools", "ffmpeg", "ffmpeg-master-latest-win64-gpl", "bin", exe),
-        os.path.join(_PROJECT_ROOT, "tools", exe),
-    ]
+    candidates = []
+    for tools in paths.tools_dirs():
+        candidates += [
+            os.path.join(tools, "ffmpeg", "bin", exe),
+            os.path.join(tools, "ffmpeg", exe),
+            os.path.join(tools, "ffmpeg", "ffmpeg-master-latest-win64-gpl", "bin", exe),
+            os.path.join(tools, exe),
+        ]
     for c in candidates:
         if os.path.exists(c):
             return c
